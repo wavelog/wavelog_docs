@@ -274,10 +274,27 @@ On success the API responds with `201 Created`, a `Location` header pointing at 
 new QSO, and the created object in `data`. Duplicate detection follows the normal
 logbook rules.
 
+### Realtime upload
+
+<span class="wl-since">3.2.6</span> Add `"realtime": true` to a single JSON create to
+upload the new QSO right away, just like a QSO logged in the Wavelog QSO form. It goes
+to the services that have realtime upload enabled at the station (`clublog_upload`,
+`qrz_upload` or `hrdlog_upload` set to `live`, and QO-100 Dx Club for QO-100
+satellite QSOs). Without the field (or with `false`) nothing is uploaded right away,
+the QSO waits for the scheduled (cron) uploads.
+
+- The response waits for the uploads, so it can take several seconds (each service
+  has a timeout of 5–10 seconds).
+- A failed upload does not fail the request: the QSO stays stored, and the failure
+  is handled the same way as for the QSO form.
+- `realtime` is a request option, not a QSO field, and is not stored. Older Wavelog
+  versions ignore it.
+
 !!! note
-    Like all API-based QSO imports, creating a QSO here does **not** trigger a live
-    upload to QRZ and does **not** perform a callbook lookup, for performance and
-    error-handling reasons.
+    `realtime` only applies to a single JSON create. It is ignored in a `qsos` array
+    and in an ADIF import, so that a bulk import does not flood the services; those
+    QSOs are left to the scheduled uploads. No API create performs a callbook lookup,
+    for performance and error-handling reasons.
 
 ## Import multiple QSOs (JSON)
 
