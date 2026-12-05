@@ -49,6 +49,11 @@ A logger may therefore call the resource after every QSO: the first call uploads
 the QSOs logged during the cooldown wait, and the first call after it uploads them
 in one batch.
 
+Club Log blocks the IP address of the whole instance after too many requests, so
+only one Club Log upload runs at a time: while another API call uploads to Club Log,
+or while a Club Log cron job runs (Cron Manager), Club Log answers
+`"status": "busy"` and uploads nothing.
+
 ## Endpoints
 
 | Verb | Path | Scope | Purpose | Since version |
@@ -110,13 +115,14 @@ One entry per requested service. A service that is not uploaded has `status`:
 | `disabled` | Turned off by the admin (`disable_manual_<service>`) |
 | `not_configured` | Not set up for the station location (see [Services](#services)) |
 | `cooldown` | Uploaded recently; `pending` QSOs wait, try again after `retry_after` seconds |
+| `busy` | Club Log only: another Club Log upload is running on the instance; `pending` QSOs wait, try again after `retry_after` seconds |
 
 An uploaded service reports:
 
 | Field | Meaning |
 | --- | --- |
 | `status` | `ok`, or `error` when the upload reported errors |
-| `pending_before` / `pending_after` | QSOs waiting for upload before and after the call |
+| `pending_before` / `pending_after` | QSOs waiting for upload before the call, and how many of them still wait after it (QSOs logged during the upload are not counted) |
 | `errors` | Error messages reported by the upload (at most 20). Club Log and eQSL report no per-QSO errors: if QSOs are left in the queue, this holds Club Log's reply or, for eQSL, a pointer to the Wavelog log |
 
 As in the upload pages, a QSO a service rejects for good is marked and not tried
