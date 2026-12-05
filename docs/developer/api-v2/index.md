@@ -59,6 +59,7 @@ segment. All examples in this documentation include it for maximum compatibility
 | [Station](station.md) | `/api/v2/station` | `station:*` | Manage station locations (logbook profiles) |
 | [Logbook](logbook.md) | `/api/v2/logbook` | `logbook:*` | Group station locations into logbooks |
 | [Radio](radio.md) | `/api/v2/radio` | `radio:*` | Push and read live CAT radio state |
+| [Upload](upload.md) | `/api/v2/upload` | `upload:write` | <span class="wl-since">3.2.6</span> Upload pending QSOs to Club Log, HRDLog.net and eQSL now |
 | [Statistic](statistic.md) | `/api/v2/statistic` | `statistic:read` | Read-only counters for dashboards & monitoring |
 | [Confirmation](confirmation.md) | `/api/v2/confirmation` | `confirmation:read` | List QSL confirmations per QSO (LoTW, eQSL, QSL card, QRZ, Clublog) |
 | [Contest](contest.md) | `/api/v2/contest` | `contest:*` | Manage contest sessions and their QSO links |
@@ -130,6 +131,7 @@ The full set of scopes offered when creating a token is:
 | `station:read` / `station:write` / `station:delete` | Read / create+update / delete station locations |
 | `logbook:read` / `logbook:write` / `logbook:delete` | Read / create+update / delete logbooks |
 | `radio:read` / `radio:write` / `radio:delete` | Read / create+update / delete radios |
+| `upload:write` | <span class="wl-since">3.2.6</span> Upload QSOs to online logbooks |
 | `statistic:read` | Read statistics |
 | `confirmation:read` | Read QSL confirmations |
 | `contest:read` / `contest:write` / `contest:delete` | Read / create+update / delete contest sessions |
@@ -471,7 +473,7 @@ curl -X POST https://<WAVELOG_URL>/index.php/api/v2/qso \
 
 See the per-resource pages for the full field reference:
 [QSO](qso.md) · [Station](station.md) · [Logbook](logbook.md) · [Radio](radio.md) ·
-[Statistic](statistic.md) · [Contest](contest.md) · [Lookup](lookup.md) ·
+[Upload](upload.md) · [Statistic](statistic.md) · [Contest](contest.md) · [Lookup](lookup.md) ·
 [Club](club.md) · [Catalog](catalog.md) · [Token](token.md).
 
 If your token belongs to a clubstation rather than to your own account, read
