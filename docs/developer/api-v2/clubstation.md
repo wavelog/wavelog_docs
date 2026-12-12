@@ -131,6 +131,13 @@ too — but unlike station locations, even **reading** one takes level 9:
 The web UI draws the same line — its whole logbook management screen is officer-only — so the
 `logbook:*` scopes are not even offered when a member below that level creates a token.
 
+### Uploads to online logbooks are officer-only
+
+<span class="wl-since">3.2.6</span> [Upload](upload.md) works on the club's station
+locations and the club account's Club Log and eQSL credentials, so — like the upload
+pages in the web UI — `POST /api/v2/upload` takes level 9, and the `upload:write`
+scope is not offered to members below it.
+
 ### Radios belong to their operator
 
 Each member registers their own rigs into the shared club account, so

@@ -163,6 +163,7 @@ nav = [
       "developer/api-v2/station.md",
       "developer/api-v2/logbook.md",
       "developer/api-v2/radio.md",
+      "developer/api-v2/upload.md",
       "developer/api-v2/statistic.md",
       "developer/api-v2/confirmation.md",
       "developer/api-v2/contest.md",
