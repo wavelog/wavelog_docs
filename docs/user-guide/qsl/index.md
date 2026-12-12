@@ -96,5 +96,8 @@ All up- and downloads run as background jobs. Manage them in **Admin -> Cron Job
 
 All of these are **disabled by default** — enable the ones you need.
 
+!!! warning "Keep the default sync intervals"
+    Do **not** schedule third-party sync jobs at a high cadence — external services are not built for it and tight intervals can cause rate limits, timeouts, IP/instance blocks (**Club Log** is very strict and may block your entire instance on high-cadence requests, wrong credentials, or malformed QSOs), or race conditions (e.g. **LoTW** can only process one sync per user at a time). Leave the defaults in place, and increase the interval the more users share your instance. On larger instances (> 50 active users), consider disabling manual sync in [`config.php`](../../admin-guide/configuration/config-php.md#manual-qsl-synchronization). See [Sync Intervals for Third-Party Services](../../admin-guide/administration/cron-jobs.md#sync-intervals-for-third-party-services).
+
 !!! note
     The Cronmanager itself needs to be triggered by the system cron of your server. See [Cron Jobs](../../admin-guide/administration/cron-jobs.md) for the setup.

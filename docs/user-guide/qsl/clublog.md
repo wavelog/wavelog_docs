@@ -37,6 +37,9 @@ Wavelog generates an ADIF file in the `uploads/` folder and sends it to Club Log
 !!! note
     The web server needs write access to the `uploads/` folder.
 
+!!! warning "Do not sync at a high cadence"
+    Club Log is very strict and may block your **entire instance** on high-cadence requests, wrong credentials, malformed QSOs, or repeated errors. Leave `clublog_upload` on its default schedule and increase the interval the more users share your instance — see [Sync Intervals for Third-Party Services](../../admin-guide/administration/cron-jobs.md#sync-intervals-for-third-party-services).
+
 ## Importing confirmations
 
 The same page offers a manual import per station location. It fetches the confirmations Club Log holds for your callsign and marks the matching QSOs in your log.

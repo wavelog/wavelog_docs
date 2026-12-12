@@ -20,6 +20,18 @@ After setting up this master cronjob you have to wait at least one minute before
 !!! warning
     Currently, adding/removing jobs via the WebUI is not supported.
 
+### Sync Intervals for Third-Party Services
+
+!!! warning "Do not run third-party syncs at a high cadence"
+    Third-party services (LoTW, eQSL.cc, Club Log, QRZ.com, HRDLog.net, DCL) are **not built for high-frequency syncing**. Leave the sync jobs on their **default intervals**.
+
+    Running them too often can cause rate limits, timeouts, IP/account blocks, or **race conditions** on the remote service:
+
+    - **LoTW** can only process one sync per user at a time.
+    - **Club Log** is very strict and may block your **entire instance** on high-cadence requests, wrong credentials, malformed QSOs, or repeated errors.
+
+    **Rule of thumb:** The more users are on your instance, the longer the interval should be. If you have many active users (> 50), also consider disabling manual QSL synchronization in [`config.php`](../configuration/config-php.md#manual-qsl-synchronization) so syncs only run through the scheduler.
+
 ### Note for plain IP adresses without valid ssl certificate (self-signed certificates)
 
 !!! tip
