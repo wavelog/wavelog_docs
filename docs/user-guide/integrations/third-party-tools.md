@@ -25,7 +25,15 @@ You can now easily install Wavelog on your Umbrel server from the [Umbrel App St
 
 # Tools
 
-## Important Information (even if obvious!)
+* [GridTracker](https://gridtracker.org/) Automatically log and map WSJT modes
+* [fldigi_log](https://github.com/DL3EL/FLDigi_Log) synch qrg & mode and automatically upload new entries from FLDigi
+* [sparksdr_log](https://github.com/DL3EL/SparkSDR_Log) synch qrg & mode and automatically upload new entries from SparkSDR
+* [wsjtx_log](https://github.com/DL3EL/WSJTX_Log) synch qrg & mode and automatically upload new entries from WSJT X
+* [adif2cloud](https://github.com/imlonghao/adif2cloud) monitor ADIF file changes and distribute new QSO to multi destinations
+* [DX Cluster Web](https://github.com/oliverbross/dx-cluster-web) Extended DX Cluster gui that works with Wavelog
+* [WaveRover](https://github.com/int2001/waverover) Handy tool, to split your existing ADIF into Station-Locations, which will automagically be created from source (if they're not existing)
+
+# Important Information (even if obvious!)
 
 If you're using multiple 3rd-party tools (e.g. Gridtracker in combination with WSJT-X and WavelogGate) make sure that **ONLY ONE** Tool emits the QSOs to Wavelog. Otherwise you may receive errors regarding dupes, because every tool tries to send the same QSO to Wavelog.
 
@@ -34,11 +42,3 @@ Furthermore: QSOs from 3rd party tools won't be looked up in callbook automatica
 1. The API can be used for bulk-uploads, e.g. like POLO is doing. Bulk-Lookup would block whole instance.
 2. If the information isn't given in a Computer to computer QSO (like FT8), why add them automatically?
 3. Workaround: Mark those QSOs at Logbook-Advanced, press actions, press "Update from Callbook" --> Done.
-
-* [GridTracker](https://gridtracker.org/) Automatically log and map WSJT modes
-* [fldigi_log](https://github.com/DL3EL/FLDigi_Log) synch qrg & mode and automatically upload new entries from FLDigi
-* [sparksdr_log](https://github.com/DL3EL/SparkSDR_Log) synch qrg & mode and automatically upload new entries from SparkSDR
-* [wsjtx_log](https://github.com/DL3EL/WSJTX_Log) synch qrg & mode and automatically upload new entries from WSJT X
-* [adif2cloud](https://github.com/imlonghao/adif2cloud) monitor ADIF file changes and distribute new QSO to multi destinations
-* [DX Cluster Web](https://github.com/oliverbross/dx-cluster-web) Extended DX Cluster gui that works with Wavelog
-* [WaveRover](https://github.com/int2001/waverover) Handy tool, to split your existing ADIF into Station-Locations, which will automagically be created from source (if they're not existing)
