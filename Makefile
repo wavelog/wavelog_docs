@@ -40,7 +40,7 @@ lint: check-docker
 	$(DOCKER_RUN) -v $(CURDIR):/workdir davidanson/markdownlint-cli2 --config tests/.markdownlint-cli2.jsonc --fix "docs/**/*.md"
 
 links: check-docker
-	$(DOCKER_RUN) -w /input -v $(CURDIR):/input lycheeverse/lychee --cache --max-retries 5 --retry-wait-time 5 --max-cache-age 30d docs/
+	$(DOCKER_RUN) -w /input -v $(CURDIR):/input lycheeverse/lychee --cache --max-retries 5 --retry-wait-time 5 --max-cache-age 30d --accept 100..=103,200..=299,429 docs/
 
 # Pretty runner: executes lint, build and links with a Cypress-style summary.
 test: check-docker
