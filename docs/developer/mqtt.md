@@ -1,6 +1,6 @@
 # MQTT Integration in Wavelog
 
-Wavelog can publish real-time events to an MQTT broker whenever a QSO is logged or the CAT (radio control) status changes. This allows external applications — dashboards, home automation systems, displays, scripts — to react to hamradio activity without polling the Wavelog API.
+Wavelog can publish real-time events to an MQTT broker whenever a QSO is logged, edited or deleted, or the CAT (radio control) status changes. This allows external applications — dashboards, home automation systems, displays, scripts — to react to hamradio activity without polling the Wavelog API.
 
 MQTT support is **optional**. The application runs normally without it. Publishing is fire-and-forget with QoS 0; if the broker is unreachable, Wavelog logs the error and continues without interruption.
 
@@ -58,6 +58,40 @@ wavelog/qso/logged/api/{user_id}
 
 Published each time a new contact is saved through the Wavelog REST API (e.g., from a logging application like Log4OM, WSJT-X via a bridge, etc.).
 
+### QSO edited
+
+```text
+wavelog/qso/edited/{user_id}
+```
+
+Published every time an existing QSO is updated — in the logbook, the Advanced Logbook, the contest log or through the REST API. Unlike the `logged` events, UI and API share the same topic.
+
+### QSO deleted
+
+```text
+wavelog/qso/deleted/{user_id}
+```
+
+Published right before a QSO is removed. The payload still contains the complete QSO, so this is the last chance to capture it.
+
+### What triggers which event
+
+| Action | Event | Messages |
+|---|---|---|
+| Edit a QSO in the logbook | `qso/edited/{user_id}` | 1 |
+| Batch edit in the [Advanced Logbook](../user-guide/logbook/advanced-logbook.md) | `qso/edited/{user_id}` | One per QSO in the selection |
+| Merge QSOs in the Advanced Logbook | `qso/edited/{user_id}` for the kept QSO, then `qso/deleted/{user_id}` for the removed QSO | 2 |
+| Edit a QSO in the contest log | `qso/edited/{user_id}` | 1 |
+| Delete a QSO in the logbook or contest log | `qso/deleted/{user_id}` | 1 |
+| Delete QSOs in the Advanced Logbook | `qso/deleted/{user_id}` | One per QSO |
+| Delete a contest session together with its QSOs | `qso/deleted/{user_id}` | One per QSO |
+| [`PATCH /api/v2/qso/{id}`](api-v2/qso.md) | `qso/edited/{user_id}` | 1 |
+| [`DELETE /api/v2/qso/{id}`](api-v2/qso.md) | `qso/deleted/{user_id}` | 1 |
+
+- An event is published on every save, even if no value actually changed.
+- `{user_id}` is the owner of the station the QSO belongs to. Events are only published for QSOs owned by the user performing the action.
+- Maintenance tasks publish no events: DBTools fixes, callbook and distance updates in the Advanced Logbook, and deleting a station location together with its QSOs.
+
 ### CAT (radio control) status update
 
 ```text
@@ -109,12 +143,46 @@ The payload mirrors the ADIF field names used internally. Fields that were not s
 }
 ```
 
-All standard ADIF fields populated during logging are included. The two non-ADIF additions are:
+For the `logged` events, all standard ADIF fields populated during logging are included. The two non-ADIF additions are:
 
 | Field | Description |
 |---|---|
 | `user_name` | Wavelog username of the station owner |
 | `user_id` | Numeric Wavelog user ID of the station owner |
+
+### QSO edited / deleted event payload
+
+The payload is the complete database row of the QSO as stored by Wavelog — every `COL_*` column is present, unset ones are `null`.
+
+```json
+{
+  "COL_PRIMARY_KEY": 4886,
+  "COL_CALL": "DL1ABC",
+  "COL_BAND": "40m",
+  "COL_FREQ": "7.074",
+  "COL_MODE": "FT8",
+  "COL_RST_SENT": "599",
+  "COL_RST_RCVD": "599",
+  "COL_TIME_ON": "2026-03-14 14:23:00",
+  "COL_TIME_OFF": "2026-03-14 14:23:30",
+  "COL_COMMENT": "QSL card received",
+  "station_id": 3,
+  "last_modified": "2026-12-31 09:12:45",
+  "user_id": 1,
+  "user_name": "admin"
+}
+```
+
+| Field | Description |
+|---|---|
+| `COL_PRIMARY_KEY` | Internal Wavelog ID of the QSO — use it to match the event to a QSO |
+| `station_id` | ID of the station location the QSO belongs to |
+| `last_modified` | Last modification timestamp of the row as stored by Wavelog |
+| `user_id` | Numeric Wavelog user ID of the station owner |
+| `user_name` | Wavelog username of the station owner |
+
+- `edited` carries the row as it is after the update, `deleted` the row as it was right before removal.
+- Station profile and user data are deliberately not included (they hold service credentials); only `user_id` and `user_name` of the station owner are added.
 
 ### CAT event payload
 
@@ -165,6 +233,9 @@ mosquitto_sub -h broker.example.com -t 'wavelog/#' -v
 # Only newly logged QSOs (all users)
 mosquitto_sub -h broker.example.com -t 'wavelog/qso/logged/#' -v
 
+# Edited and deleted QSOs (all users)
+mosquitto_sub -h broker.example.com -t 'wavelog/qso/edited/#' -t 'wavelog/qso/deleted/#' -v
+
 # CAT updates for user 1 only
 mosquitto_sub -h broker.example.com -t 'wavelog/cat/1' -v
 ```
@@ -179,6 +250,7 @@ mosquitto_sub -h broker.example.com -t 'wavelog/cat/1' -v
 | `Error while trying to connect to MQTT` in logs | Wrong host/port, or credentials rejected by the broker |
 | Events arrive but payload is empty / malformed | Verify `mqtt_prefix` does not contain invalid topic characters |
 | Only some users' events appear | Check the `user_id` in the topic — each user publishes to their own sub-topic |
+| No events for bulk fixes or a deleted station location | By design — only the actions listed under **Topics** publish events |
 
 Enable CodeIgniter debug logging to see each published message:
 
